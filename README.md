@@ -27,7 +27,7 @@ It can help answer questions such as:
 
    2. Install Python ([download Python](https://python.org/downloads))
 
-   3. Install required packages:
+   3. Install dependencies:
 
       ```bash
       pip install -r requirements.txt
