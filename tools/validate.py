@@ -9,7 +9,9 @@ import csv
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import os
 import requests
+import sys
 
 # ------------------- User Agent -------------------
 
@@ -24,38 +26,69 @@ class UI:
     "info":  "[▪]",
     "ok":    "[✓]",
     "error": "[✕]",
-    "issue": "[-]"
+    "issue": "[-]",
   }
 
   COLORS = {
-    "cyan":   "\033[36m",
-    "green":  "\033[32m",
-    "red":    "\033[31m",
-    "yellow": "\033[33m",
-    "reset":  "\033[0m",
+    "info":  None,
+    "ok":    (140, 224, 0),
+    "error": (219, 47, 47),
+    "issue": (255, 169, 0),
   }
 
+  ANSI = {
+    "info":  "39",
+    "ok":    "32",
+    "error": "31",
+    "issue": "33",
+  }
+
+  ENABLED = not os.environ.get("NO_COLOR") and (sys.stdout.isatty() or bool(os.environ.get("FORCE_COLOR")))
+  TRUECOLOR = os.environ.get("COLORTERM") in ("truecolor", "24bit")
+  NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0].replace("_", " ").upper().replace("CRT SH", "CRT.SH")
+  RULE = "─" * 32
+  _banner = False
+
   @classmethod
-  def paint(cls, text, colour):
-    return f"{cls.COLORS[colour]}{text}{cls.COLORS['reset']}"
+  def paint(cls, text, kind):
+    if not cls.ENABLED:
+      return text
+    code = "38;2;{};{};{}".format(*cls.COLORS[kind]) if cls.TRUECOLOR and cls.COLORS[kind] else cls.ANSI[kind]
+    return f"\033[{code}m{text}\033[0m"
+
+  @classmethod
+  def dim(cls, text):
+    return f"\033[2m{text}\033[0m" if cls.ENABLED else text
+
+  @classmethod
+  def banner(cls):
+    if cls._banner:
+      return
+    cls._banner = True
+    print(cls.NAME)
+    print(cls.dim(cls.RULE))
 
   @classmethod
   def log(cls, kind, message):
-    mapping = {
-      "info":  ("info", "cyan"),
-      "ok":    ("ok", "green"),
-      "error": ("error", "red"),
-      "issue": ("issue", "yellow"),
-    }
+    cls.banner()
+    mark = cls.paint("▪", kind) if cls.ENABLED else cls.SYMBOLS[kind]
+    print(f"{mark} {message}")
 
-    sym, col = mapping[kind]
-    print(f"{cls.paint(cls.SYMBOLS[sym], col)} {message}")
+  @classmethod
+  def tree(cls, lines, indent=""):
+    for i, line in enumerate(lines):
+      cls.leaf(line, last=i == len(lines) - 1, indent=indent)
+
+  @classmethod
+  def leaf(cls, text, last=False, indent=""):
+    print(f"{indent}{cls.dim('└─' if last else '├─')} {text}")
 
   @staticmethod
   def line():
     print()
 
-# ------------------- Source Helpers -------------------
+
+# ------------------- Source helpers -------------------
 
 def get_source_name(path):
   return path.stem
@@ -67,7 +100,7 @@ def get_domain(path):
 
   return "unknown"
 
-# ------------------- URL Loader -------------------
+# ------------------- URI loader -------------------
 
 def load_urls(path):
   urls = []
@@ -99,7 +132,7 @@ def load_urls(path):
 
   return urls
 
-# ------------------- URL Validator -------------------
+# ------------------- URI validator -------------------
 
 def check_url(url):
   try:
@@ -146,7 +179,7 @@ def is_live(status):
     and 200 <= status < 400
   )
 
-# ------------------- CSV Storage -------------------
+# ------------------- CSV storage -------------------
 
 def write_results(domain, source, results):
   output_dir = (
@@ -187,12 +220,12 @@ def write_results(domain, source, results):
 
 def main():
   parser = argparse.ArgumentParser(
-    description="Check whether discovered hosts and URLs are still active"
+    description="Check whether discovered hosts and URIs are still active"
   )
 
   parser.add_argument(
     "source",
-    help="CSV file containing URLs"
+    help="CSV file containing URIs"
   )
 
   args = parser.parse_args()
@@ -201,11 +234,10 @@ def main():
   domain = get_domain(source_file)
 
   UI.line()
-  print("ACTIVITY VALIDATOR :: LOST AND FOUND")
-  print("────────────────────────────────────────────────────────────")
+  UI.NAME = "ACTIVITY VALIDATOR"
   UI.log("info", "Query")
-  print(f"    ├─ Source: {source_file}")
-  print("    └─ Initialising...")
+  UI.leaf(f"Source: {source_file}")
+  UI.leaf("Initialising...", last=True)
   UI.line()
 
   try:
@@ -215,7 +247,7 @@ def main():
     UI.log("error", str(error))
     return
 
-  UI.log("ok", f"Loaded URLs: {len(urls):,}")
+  UI.log("ok", f"Loaded URIs: {len(urls):,}")
   UI.log("info", "Validating...")
 
   live = []
@@ -236,11 +268,7 @@ def main():
         (url, status)
       ) if is_live(status) else None
 
-      branch = "└─" if index == len(urls) else "├─"
-
-      print(
-        f"    {branch} {index}/{len(urls)}: {status} {url}"
-      )
+      UI.leaf(f"{index}/{len(urls)}: {status} {url}", last=index == len(urls))
 
   output_file, count = write_results(
     domain,
@@ -251,14 +279,14 @@ def main():
   UI.line()
   UI.log("ok", "Validation complete")
   UI.log("info", "Results")
-  print(f"    ├─ Checked: {len(urls):,}")
-  print(f"    └─ Active:  {count:,}")
+  UI.leaf(f"Checked: {len(urls):,}")
+  UI.leaf(f"Active:  {count:,}", last=True)
   UI.line()
   UI.log("info", "Output")
-  print(f"    └─ {output_file}")
+  UI.leaf(f"{output_file}", last=True)
   UI.line()
 
-# ------------------- Entry Point -------------------
+# ------------------- Entry point -------------------
 
 if __name__ == "__main__":
   main()
