@@ -2,19 +2,17 @@
 
 ## Overview
 
-*Lost and Found* is an OSINT multi-tool for uncovering forgotten hosts and URLs, retired services, archived webpages and content missing from existing web estate registries.
+*Lost and Found* is an OSINT multi-tool for uncovering forgotten hosts and URIs, retired services, archived web pages and content missing from existing web estate registries.
 
 It can help answer questions such as:
 
-   - What URLs exist under a domain?
+   - What URIs exist under a domain?
    - What content has been captured historically?
    - What exists outside our current registry?
    - Which forgotten services are still online?
    - Where are the gaps in web archive coverage?
 
 *Lost and Found* was developed to support web archiving and web estate mapping at [Heritage Collections, The University of Edinburgh](https://library.ed.ac.uk/heritage-collections).
-
-[*Hack the planet!*](https://youtu.be/IESEcsjDcmM?si=bmouYIf1L-Z_yxzP&t=262)
 
 ## Installation
 
@@ -42,23 +40,25 @@ It can help answer questions such as:
       ```
 
 > [!TIP]
-> Your registry should be a CSV file containing URLs that *Lost and Found* can extract and process. It may originate from any source, including existing inventories, CMS exports, previous crawl outputs, web archive seed lists, or manually curated URL collections.
+> Your registry should be a CSV file containing URIs that *Lost and Found* can extract and process. It may originate from any source, including existing inventories, CMS exports, previous crawl outputs, web archive seed lists, or manually curated URI collections.
 
-## Quick Start
+## Usage
 
-   1. Discover hosts and URLs under a domain using one of the available [Discovery Tools](#toolkit):
+![Internet Archive Extractor running in a terminal](assets/media/images/cli.gif)
+
+   1. Discover hosts and URIs under a domain using one of the available [Discovery Tools](#toolkit):
 
       ```bash
       python tools/internet_archive.py ed.ac.uk
       ```
 
-   2. Compare discovered hosts and URLs against your existing registry:
+   2. Compare discovered hosts and URIs against your existing registry:
 
       ```bash
       python tools/compare.py input/my_registry/urls.csv output/ed.ac.uk/internet_archive/hosts.csv
       ```
 
-   3. Check whether discovered hosts and URLs are still active:
+   3. Check whether discovered hosts and URIs are still active:
 
       ```bash
       python tools/validate.py output/ed.ac.uk/__comparisons/my_registry__internet_archive.csv
@@ -70,19 +70,19 @@ It can help answer questions such as:
 
 Tools in the *Lost and Found* toolkit are grouped by purpose:
 
-  - **🧲 Discovery Tools**: discover hosts and URLs from external archives and datasets
-  - **🔎 Analysis Tools**: process discovered hosts and URLs, compare results and validate findings
+   - **🧲 Discovery Tools**: discover hosts and URIs from external web archives and datasets
+   - **🔎 Analysis Tools**: process discovered hosts and URIs, compare results and validate findings
 
 | Tool                                                             | Purpose                                                                                                                                                                    | File                                                   |
 |------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
-| 🧲 [**Internet Archive Extractor**](#-internet-archive-extractor) | Extract hosts and URLs from Internet Archive's [Wayback CDX Server API](https://github.com/internetarchive/wayback/tree/master/wayback-cdx-server)                         | [`internet_archive.py`](tools/internet_archive.py)     |
-| 🧲 [**Common Crawl Extractor**](#-common-crawl-extractor)         | Extract hosts and URLs from the [Common Crawl CDX URL Index](https://index.commoncrawl.org)                                                                                | [`common_crawl.py`](tools/common_crawl.py)             |
-| 🧲 [**UKWA Extractor**](#-ukwa-extractor)                         | Extract hosts and URLs from [UKWA seed lists](https://bl.iro.bl.uk/collections/5379d014-1774-46e1-a96a-7089e7c814a3?locale=en)                                             | [`ukwa.py`](tools/ukwa.py)                             |
-| 🧲 [**CRT.sh Extractor**](#-crtsh-extractor)                      | Extract hosts from [CRT.sh certificate transparency logs](https://crt.sh)                                                                                                  | [`crt_sh.py`](tools/crt_sh.py)                         |
-| 🧲 [**archive.today Extractor**](#-archivetoday-extractor)        | Extract hosts and URLs from search results of [archive.today](https://archive.ph)                                                                                          | [`archive_today.user.js`](tools/archive_today.user.js) |
-| 🧲 [**googleDork Extractor**](#-googledork-extractor)             | Extract hosts from Google Search results using [googleDorks (dorking)](https://web.archive.org/web/20021208144443/http://johnny.ihackstuff.com/security/googleDorks.shtml) | [`googledork.user.js`](tools/googledork.user.js)       |
-| 🔎 [**Registry Comparator**](#-registry-comparator)               | Compare two registries to identify new hosts and URLs                                                                                                                      | [`compare.py`](tools/compare.py)                       |
-| 🔎 [**Activity Validator**](#-activity-validator)                 | Check whether discovered hosts and URLs are still active                                                                                                                   | [`validate.py`](tools/validate.py)                     |
+| 🧲 [**Internet Archive Extractor**](#-internet-archive-extractor) | Extract hosts and URIs from Internet Archive's [Wayback CDX Server API](https://github.com/internetarchive/wayback/tree/master/wayback-cdx-server)                         | [`internet_archive.py`](tools/internet_archive.py)     |
+| 🧲 [**Common Crawl Extractor**](#-common-crawl-extractor)      | Extract hosts and URIs from the [Common Crawl CDX URI Index](https://index.commoncrawl.org)                                                                                | [`common_crawl.py`](tools/common_crawl.py)             |
+| 🧲 [**UKWA Extractor**](#-ukwa-extractor)                      | Extract hosts and URIs from [UKWA seed lists](https://bl.iro.bl.uk/collections/5379d014-1774-46e1-a96a-7089e7c814a3?locale=en)                                             | [`ukwa.py`](tools/ukwa.py)                             |
+| 🧲 [**CRT.sh Extractor**](#-crtsh-extractor)                   | Extract hosts from [CRT.sh certificate transparency logs](https://crt.sh)                                                                                                  | [`crt_sh.py`](tools/crt_sh.py)                         |
+| 🧲 [**archive.today Extractor**](#-archivetoday-extractor)     | Extract hosts and URIs from search results of [archive.today](https://archive.ph)                                                                                          | [`archive_today.user.js`](tools/archive_today.user.js) |
+| 🧲 [**googleDork Extractor**](#-googledork-extractor)          | Extract hosts from Google Search results using [googleDorks (dorking)](https://web.archive.org/web/20021208144443/http://johnny.ihackstuff.com/security/googleDorks.shtml) | [`googledork.user.js`](tools/googledork.user.js)       |
+| 🔎 [**Registry Comparator**](#-registry-comparator)            | Compare two registries to identify new hosts and URIs                                                                                                                      | [`compare.py`](tools/compare.py)                       |
+| 🔎 [**Activity Validator**](#-activity-validator)              | Check whether discovered hosts and URIs are still active                                                                                                                   | [`validate.py`](tools/validate.py)                     |
 
 ### Workflow
 
@@ -97,7 +97,7 @@ flowchart TD
    A --> E[🧲 CRT.sh Extractor]
    A --> F[🧲 archive.today Extractor]
    A --> G[🧲 googleDork Extractor]
-   B --> X[Extract hosts and URLs]
+   B --> X[Extract hosts and URIs]
    C --> X
    D --> X
    E --> X
@@ -124,11 +124,11 @@ flowchart TD
 <summary>Click to expand</summary>
 ⠀
 
-Run [`internet_archive.py`](tools/internet_archive.py) to extract hosts and URLs from Internet Archive's [Wayback CDX Server API](https://github.com/internetarchive/wayback/tree/master/wayback-cdx-server).
+Run [`internet_archive.py`](tools/internet_archive.py) to extract hosts and URIs from Internet Archive's [Wayback CDX Server API](https://github.com/internetarchive/wayback/tree/master/wayback-cdx-server).
 
 #### Functions
 
-  1. Search the Internet Archive for hosts and URLs under a domain:
+  1. Search the Internet Archive for hosts and URIs under a domain:
 
       ```bash
       python tools/internet_archive.py ed.ac.uk
@@ -136,7 +136,7 @@ Run [`internet_archive.py`](tools/internet_archive.py) to extract hosts and URLs
 
 #### Results
 
-  - Results are written to:
+   - Results are written to:
 
       ```
       output/
@@ -146,7 +146,7 @@ Run [`internet_archive.py`](tools/internet_archive.py) to extract hosts and URLs
               └── urls.csv
       ```
       
-  - `urls.csv` contains discovered URLs and `hosts.csv` contains unique hosts.
+   - `urls.csv` contains discovered URIs and `hosts.csv` contains unique hosts.
 
 <p align="right"><a href="#toolkit">Back up to the toolkit ↑</a></p>
 
@@ -159,17 +159,17 @@ Run [`internet_archive.py`](tools/internet_archive.py) to extract hosts and URLs
 <summary>Click to expand</summary>
 ⠀
 
-Run [`common_crawl.py`](tools/common_crawl.py) to extract hosts and URLs from the [Common Crawl CDX URL Index](https://index.commoncrawl.org).
+Run [`common_crawl.py`](tools/common_crawl.py) to extract hosts and URIs from the [Common Crawl CDX URI Index](https://index.commoncrawl.org).
 
 #### Functions
 
-  1. Search all Common Crawl indexes for hosts and URLs under a domain:
+  1. Search all Common Crawl indexes for hosts and URIs under a domain:
 
       ```bash
       python tools/common_crawl.py ed.ac.uk
       ```
 
-  2. Search latest Common Crawl index for hosts and URLs under a domain:
+  2. Search latest Common Crawl index for hosts and URIs under a domain:
 
       ```bash
       python tools/common_crawl.py ed.ac.uk --latest
@@ -177,7 +177,7 @@ Run [`common_crawl.py`](tools/common_crawl.py) to extract hosts and URLs from th
 
 #### Results
 
-  - Results are written to:
+   - Results are written to:
 
       ```
       output/
@@ -187,7 +187,7 @@ Run [`common_crawl.py`](tools/common_crawl.py) to extract hosts and URLs from th
               └── urls.csv
       ```
 
-  - `urls.csv` contains discovered URLs and `hosts.csv` contains unique hosts.
+   - `urls.csv` contains discovered URIs and `hosts.csv` contains unique hosts.
 
 <p align="right"><a href="#toolkit">Back up to the toolkit ↑</a></p>
 
@@ -200,17 +200,17 @@ Run [`common_crawl.py`](tools/common_crawl.py) to extract hosts and URLs from th
 <summary>Click to expand</summary>
 ⠀
 
-Run [`ukwa.py`](tools/ukwa.py) to extract hosts and URLs from [UKWA seed lists](https://bl.iro.bl.uk/collections/5379d014-1774-46e1-a96a-7089e7c814a3?locale=en).
+Run [`ukwa.py`](tools/ukwa.py) to extract hosts and URIs from [UKWA seed lists](https://bl.iro.bl.uk/collections/5379d014-1774-46e1-a96a-7089e7c814a3?locale=en).
 
 #### Functions
 
-  1. Search a local UKWA seed list (JSON/CSV) for hosts and URLs under a domain:
+  1. Search a local UKWA seed list (JSON/CSV) for hosts and URIs under a domain:
 
       ```bash
       python tools/ukwa.py input/ukwa/urls.csv ed.ac.uk
       ```
 
-  2. Search a remote UKWA seed list (JSON/CSV) for hosts and URLs under a domain:
+  2. Search a remote UKWA seed list (JSON/CSV) for hosts and URIs under a domain:
 
       ```bash
       python tools/ukwa.py https://librarylabs.ed.ac.uk/Annotation_Curation_Tool_Metadata-Collection_Seed_List_JSON.json ed.ac.uk
@@ -218,7 +218,7 @@ Run [`ukwa.py`](tools/ukwa.py) to extract hosts and URLs from [UKWA seed lists](
 
 #### Results
 
-  - Results are written to:
+   - Results are written to:
 
       ```
       output/
@@ -228,7 +228,7 @@ Run [`ukwa.py`](tools/ukwa.py) to extract hosts and URLs from [UKWA seed lists](
               └── urls.csv
       ```
 
-  - `urls.csv` contains discovered URLs and `hosts.csv` contains unique hosts.
+   - `urls.csv` contains discovered URIs and `hosts.csv` contains unique hosts.
 
 <p align="right"><a href="#toolkit">Back up to the toolkit ↑</a></p>
 
@@ -253,7 +253,7 @@ Run [`crt_sh.py`](tools/crt_sh.py) to extract hosts from [CRT.sh certificate tra
 
 #### Results
 
-  - Results are written to:
+   - Results are written to:
 
       ```
       output/
@@ -273,7 +273,7 @@ Run [`crt_sh.py`](tools/crt_sh.py) to extract hosts from [CRT.sh certificate tra
 <summary>Click to expand</summary>
 ⠀
 
-Use [`archive_today.user.js`](tools/archive_today.user.js) to extract hosts and URLs from search results of [archive.today](https://archive.ph).
+Use [`archive_today.user.js`](tools/archive_today.user.js) to extract hosts and URIs from search results of [archive.today](https://archive.ph).
 
 ⚠️ [archive.today](https://archive.ph) can be a useful research tool, but users should be aware of concerns surrounding the service. See [Wikipedia's archive.today guidance](https://en.wikipedia.org/wiki/Wikipedia:Archive.today_guidance/) for more details.
 
@@ -299,7 +299,7 @@ Use [`archive_today.user.js`](tools/archive_today.user.js) to extract hosts and 
 
 #### Results
 
-  - Exported results will be saved to your Downloads folder. We recommend adding the results to the repository under:
+   - Exported results will be saved to your Downloads folder. We recommend adding the results to the repository under:
 
         output/
         └── ed.ac.uk/
@@ -339,7 +339,7 @@ Use [`googledork.user.js`](tools/googledork.user.js) to extract hosts from Googl
 
 #### Results
 
-  - Exported results will be saved to your Downloads folder. We recommend adding the results to the repository under:
+   - Exported results will be saved to your Downloads folder. We recommend adding the results to the repository under:
 
         output/
         └── ed.ac.uk/
@@ -357,11 +357,11 @@ Use [`googledork.user.js`](tools/googledork.user.js) to extract hosts from Googl
 <summary>Click to expand</summary>
 ⠀
 
-Run [`compare.py`](tools/compare.py) to compare two registries to identify new hosts and URLs.
+Run [`compare.py`](tools/compare.py) to compare two registries to identify new hosts and URIs.
 
 #### Functions
 
-  1. Compare discovered hosts and URLs against your existing registry:
+  1. Compare discovered hosts and URIs against your existing registry:
 
       ```bash
       python tools/compare.py input/my_registry/urls.csv output/ed.ac.uk/internet_archive/hosts.csv
@@ -369,12 +369,12 @@ Run [`compare.py`](tools/compare.py) to compare two registries to identify new h
 
 #### Results
 
-  - Output files are named using the folder names of the compared sources:
+   - Output files are named using the folder names of the compared sources:
 
       ```bash
       my_registry__internet_archive.csv
       ```
-  - Results are written to:
+   - Results are written to:
 
       ```
       output/
@@ -395,11 +395,11 @@ Run [`compare.py`](tools/compare.py) to compare two registries to identify new h
 <summary>Click to expand</summary>
 ⠀
 
-Run [`validate.py`](tools/validate.py) to check whether discovered hosts and URLs are still active. Treats HTTP `2xx` and `3xx` responses as active.
+Run [`validate.py`](tools/validate.py) to check whether discovered hosts and URIs are still active. Treats HTTP `2xx` and `3xx` responses as active.
 
 #### Functions
 
-  1. Check whether discovered hosts and URLs are still active:
+  1. Check whether discovered hosts and URIs are still active:
 
       ```bash
       python tools/validate.py output/ed.ac.uk/__comparisons/my_registry__internet_archive.csv
@@ -407,13 +407,13 @@ Run [`validate.py`](tools/validate.py) to check whether discovered hosts and URL
 
 #### Results
 
-  - Output files are named automatically using the source file name:
+   - Output files are named automatically using the source file name:
 
       ```bash
       my_registry__internet_archive__live.csv
       ```
 
-  - Results are written to:
+   - Results are written to:
 
       ```
       output/
@@ -430,7 +430,7 @@ Run [`validate.py`](tools/validate.py) to check whether discovered hosts and URL
 
 ## Credits
 
-Developed by David Mahoney at [Heritage Collections, The University of Edinburgh](https://library.ed.ac.uk/heritage-collections).
+Developed by [Overbrowsing](https://overbrowsing.com) at the [Institute for Design Informatics, The University of Edinburgh](https://designinformatics.org).
 
 ## Citing
 
@@ -438,4 +438,4 @@ If you use, implement, or reference this project, please cite it as '*Lost and F
 
 ## Licenses
 
-*web-archive.txt* is licensed under [Apache 2.0](https://www.tldrlegal.com/license/apache-license-2-0-apache-2-0). For full licensing details, see the [LICENSE](/LICENSE) file.
+*Lost and Found* is licensed under [Apache 2.0](https://tldrlegal.com/license/apache-license-2-0-apache-2-0). For full licensing details, see the [LICENSE](/LICENSE) file.
