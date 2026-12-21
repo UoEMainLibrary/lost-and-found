@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         archive.today Extractor :: Lost and Found
 // @namespace    https://github.com/UoEMainLibrary
-// @description  Extract hosts and URLs from search results of archive.today
+// @description  Extract hosts and URIs from search results of archive.today
 // @author       The University of Edinburgh, Heritage Collections
 // @match        *://archive.ph/*
 // @license      Apache 2.0
@@ -161,7 +161,7 @@
 
   const header = el('div', {
     id: 'uc-header',
-    textContent: 'ARCHIVE.TODAY URL COLLECTOR'
+    textContent: 'ARCHIVE.TODAY URI COLLECTOR'
   });
 
   const meta = el('div', { id: 'uc-meta' }, [countLabel, stateLabel]);
@@ -216,7 +216,7 @@
   /* ------------------- Main ------------------- */
 
   function render() {
-    countLabel.textContent = `Collected ${urls.length} URLs`;
+    countLabel.textContent = `Collected ${urls.length} URIs`;
 
     list.innerHTML = urls.length
       ? urls.map((u, i) => `
@@ -307,7 +307,7 @@
   };
 
   resetBtn.onclick = () => {
-    if (!confirm('Reset all collected URLs?')) return;
+    if (!confirm('Reset all collected URIs?')) return;
 
     urls = [];
     seen = new Set();
