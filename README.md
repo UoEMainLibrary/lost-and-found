@@ -2,7 +2,7 @@
 
 ## Overview
 
-*Lost and Found* is an OSINT toolkit for mapping the web estate of an organisation. It helps uncover forgotten hosts and URIs, retired services, archived web pages and content missing from existing web estate registries.
+*Lost and Found* is an OSINT toolkit for mapping the web estate of an organisation. Uncover forgotten hosts and URIs. It finds retired services, archived web pages and content missing from existing web estate registries, and shows where the gaps in web archive coverage lie.
 
 It can help answer questions such as:
 
