@@ -10,7 +10,9 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+import os
 import requests
+import sys
 
 # ------------------- User Agent -------------------
 
@@ -25,38 +27,69 @@ class UI:
     "info":  "[▪]",
     "ok":    "[✓]",
     "error": "[✕]",
-    "issue": "[-]"
+    "issue": "[-]",
   }
 
   COLORS = {
-    "cyan":   "\033[36m",
-    "green":  "\033[32m",
-    "red":    "\033[31m",
-    "yellow": "\033[33m",
-    "reset":  "\033[0m",
+    "info":  None,
+    "ok":    (140, 224, 0),
+    "error": (219, 47, 47),
+    "issue": (255, 169, 0),
   }
 
+  ANSI = {
+    "info":  "39",
+    "ok":    "32",
+    "error": "31",
+    "issue": "33",
+  }
+
+  ENABLED = not os.environ.get("NO_COLOR") and (sys.stdout.isatty() or bool(os.environ.get("FORCE_COLOR")))
+  TRUECOLOR = os.environ.get("COLORTERM") in ("truecolor", "24bit")
+  NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0].replace("_", " ").upper().replace("CRT SH", "CRT.SH")
+  RULE = "─" * 32
+  _banner = False
+
   @classmethod
-  def paint(cls, text, colour):
-    return f"{cls.COLORS[colour]}{text}{cls.COLORS['reset']}"
+  def paint(cls, text, kind):
+    if not cls.ENABLED:
+      return text
+    code = "38;2;{};{};{}".format(*cls.COLORS[kind]) if cls.TRUECOLOR and cls.COLORS[kind] else cls.ANSI[kind]
+    return f"\033[{code}m{text}\033[0m"
+
+  @classmethod
+  def dim(cls, text):
+    return f"\033[2m{text}\033[0m" if cls.ENABLED else text
+
+  @classmethod
+  def banner(cls):
+    if cls._banner:
+      return
+    cls._banner = True
+    print(cls.NAME)
+    print(cls.dim(cls.RULE))
 
   @classmethod
   def log(cls, kind, message):
-    mapping = {
-      "info":  ("info", "cyan"),
-      "ok":    ("ok", "green"),
-      "error": ("error", "red"),
-      "issue": ("issue", "yellow"),
-    }
+    cls.banner()
+    mark = cls.paint("▪", kind) if cls.ENABLED else cls.SYMBOLS[kind]
+    print(f"{mark} {message}")
 
-    sym, col = mapping[kind]
-    print(f"{cls.paint(cls.SYMBOLS[sym], col)} {message}")
+  @classmethod
+  def tree(cls, lines, indent=""):
+    for i, line in enumerate(lines):
+      cls.leaf(line, last=i == len(lines) - 1, indent=indent)
+
+  @classmethod
+  def leaf(cls, text, last=False, indent=""):
+    print(f"{indent}{cls.dim('└─' if last else '├─')} {text}")
 
   @staticmethod
   def line():
     print()
 
-# ------------------- URL Normaliser -------------------
+
+# ------------------- URI normaliser -------------------
 
 def normalise_domain(domain):
   return domain.lower().replace("http://", "").replace("https://", "").strip("/")
@@ -68,7 +101,7 @@ def get_host(url):
   except Exception:
     return ""
 
-# ------------------- Common Crawl CDX URL Index -------------------
+# ------------------- Common Crawl CDX URI index -------------------
 
 def load_indexes(latest=False):
   r = requests.get(
@@ -86,7 +119,7 @@ def load_indexes(latest=False):
 
   return indexes[:1] if latest else indexes
 
-# ------------------- CSV Storage -------------------
+# ------------------- CSV storage -------------------
 
 def load_existing(path):
   if not path.exists():
@@ -97,7 +130,7 @@ def load_existing(path):
     next(reader, None)
     return {row[0] for row in reader if row}
 
-# ------------------- Extraction Engine -------------------
+# ------------------- Extraction engine -------------------
 
 def crawl(endpoint, domain, seen_hosts, seen_urls, hosts_writer, urls_writer):
   params = {
@@ -151,7 +184,7 @@ def crawl(endpoint, domain, seen_hosts, seen_urls, hosts_writer, urls_writer):
 
 def main():
   parser = argparse.ArgumentParser(
-    description="Extract hosts and URLs from Common Crawl CDX URL Index"
+    description="Extract hosts and URIs from Common Crawl CDX URI Index"
   )
 
   parser.add_argument(
@@ -162,7 +195,7 @@ def main():
   parser.add_argument(
     "--latest",
     action="store_true",
-    help="Only use the latest Common Crawl CDX URL Index",
+    help="Only use the latest Common Crawl CDX URI Index",
   )
 
   args = parser.parse_args()
@@ -175,12 +208,11 @@ def main():
   urls_file = outdir / "urls.csv"
 
   UI.line()
-  print("COMMON CRAWL EXTRACTOR :: LOST AND FOUND")
-  print("────────────────────────────────────────────────────────────")
+  UI.NAME = "COMMON CRAWL EXTRACTOR"
   UI.log("info", "Query")
-  print(f"    ├─ Target: {domain}")
-  print(f"    ├─ Mode:   {'Latest index' if args.latest else 'All indexes'}")
-  print("    └─ Initialising...")
+  UI.leaf(f"Target: {domain}")
+  UI.leaf(f"Mode:   {'Latest index' if args.latest else 'All indexes'}")
+  UI.leaf("Initialising...", last=True)
   UI.line()
 
   indexes = load_indexes(args.latest)
@@ -206,25 +238,25 @@ def main():
       uw.writerow(["url"])
 
     for i, endpoint in enumerate(indexes, 1):
-      print(f"    Searching index: {i}/{len(indexes)}...")
-      print(f"    ├─ Endpoint: {endpoint}")
+      UI.leaf(f"Searching index: {i}/{len(indexes)}...")
+      UI.leaf(f"Endpoint: {endpoint}")
 
       crawl(endpoint, domain, seen_hosts, seen_urls, hw, uw)
 
-      UI.log("ok",f"└─ Extracted: Hosts: {len(seen_hosts):,} :: URLs: {len(seen_urls):,}",)
+      UI.log("ok", f"Extracted {len(seen_hosts):,} hosts and {len(seen_urls):,} URIs")
       UI.line()
 
   UI.log("ok", "Extraction complete")
   UI.log("info", "Results")
-  print(f"    ├─ Hosts: {len(seen_hosts):,}")
-  print(f"    └─ URLs:  {len(seen_urls):,}")
+  UI.leaf(f"Hosts: {len(seen_hosts):,}")
+  UI.leaf(f"URIs:  {len(seen_urls):,}", last=True)
   UI.line()
   UI.log("info", "Output")
-  print(f"    ├─ {hosts_file}")
-  print(f"    └─ {urls_file}")
+  UI.leaf(f"{hosts_file}")
+  UI.leaf(f"{urls_file}", last=True)
   UI.line()
 
-# ------------------- Entry Point -------------------
+# ------------------- Entry point -------------------
 
 if __name__ == "__main__":
   main()
