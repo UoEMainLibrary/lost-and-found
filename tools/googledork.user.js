@@ -18,13 +18,11 @@
   const MIN_PAGE_DELAY = 1800;
   const MAX_PAGE_DELAY = 3500;
 
-  // depth 0 = homepage (path is "/" or empty), depth 1 = one segment in
-  // (e.g. /about) — still allowed. depth 2+ is a page buried in the site.
   const MAX_ROOT_DEPTH = 1;
 
   let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let domainsSeen = new Set(items.map(i => i.domain));
-  let mode = 'idle'; // idle | auto | finished | blocked
+  let mode = 'idle';
 
   const save = () =>
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -244,7 +242,7 @@
     stateLabel.textContent =
       mode === 'idle' ? 'Idle' :
       mode === 'auto' ? 'Running' :
-      mode === 'blocked' ? 'Blocked — solve captcha, then Start again' :
+      mode === 'blocked' ? 'Blocked - solve captcha, then Start again' :
       'Completed';
   }
 
@@ -264,7 +262,7 @@
       ? items.map((it, i) => `
         <div class="uc-item" title="${it.url}">
           <div class="uc-index">${String(i + 1).padStart(4, ' ')}</div>
-          <div class="uc-value">${it.domain} — ${it.title || it.path}</div>
+          <div class="uc-value">${it.domain} - ${it.title || it.path}</div>
         </div>
       `).join('')
       : `
@@ -352,7 +350,7 @@
     }
   }
 
-  /* ------------------- CSV Export ------------------- */
+  /* ------------------- CSV export ------------------- */
 
   function exportCSV() {
     const csv =
