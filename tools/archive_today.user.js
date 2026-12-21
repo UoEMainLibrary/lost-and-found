@@ -17,7 +17,7 @@
 
   let urls = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   let seen = new Set(urls);
-  let mode = 'idle'; // idle | running | completed
+  let mode = 'idle';
 
   const save = () =>
     localStorage.setItem(STORAGE_KEY, JSON.stringify(urls));
@@ -274,7 +274,7 @@
     render();
   }
 
-  /* ------------------- CSV Export ------------------- */
+  /* ------------------- CSV export ------------------- */
 
   function exportCSV() {
     const csv =
