@@ -10,7 +10,9 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+import os
 import requests
+import sys
 
 # ------------------- User Agent -------------------
 
@@ -25,38 +27,69 @@ class UI:
     "info":  "[▪]",
     "ok":    "[✓]",
     "error": "[✕]",
-    "issue": "[-]"
+    "issue": "[-]",
   }
 
   COLORS = {
-    "cyan":   "\033[36m",
-    "green":  "\033[32m",
-    "red":    "\033[31m",
-    "yellow": "\033[33m",
-    "reset":  "\033[0m",
+    "info":  None,
+    "ok":    (140, 224, 0),
+    "error": (219, 47, 47),
+    "issue": (255, 169, 0),
   }
 
+  ANSI = {
+    "info":  "39",
+    "ok":    "32",
+    "error": "31",
+    "issue": "33",
+  }
+
+  ENABLED = not os.environ.get("NO_COLOR") and (sys.stdout.isatty() or bool(os.environ.get("FORCE_COLOR")))
+  TRUECOLOR = os.environ.get("COLORTERM") in ("truecolor", "24bit")
+  NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0].replace("_", " ").upper().replace("CRT SH", "CRT.SH")
+  RULE = "─" * 32
+  _banner = False
+
   @classmethod
-  def paint(cls, text, colour):
-    return f"{cls.COLORS[colour]}{text}{cls.COLORS['reset']}"
+  def paint(cls, text, kind):
+    if not cls.ENABLED:
+      return text
+    code = "38;2;{};{};{}".format(*cls.COLORS[kind]) if cls.TRUECOLOR and cls.COLORS[kind] else cls.ANSI[kind]
+    return f"\033[{code}m{text}\033[0m"
+
+  @classmethod
+  def dim(cls, text):
+    return f"\033[2m{text}\033[0m" if cls.ENABLED else text
+
+  @classmethod
+  def banner(cls):
+    if cls._banner:
+      return
+    cls._banner = True
+    print(cls.NAME)
+    print(cls.dim(cls.RULE))
 
   @classmethod
   def log(cls, kind, message):
-    mapping = {
-      "info":  ("info", "cyan"),
-      "ok":    ("ok", "green"),
-      "error": ("error", "red"),
-      "issue": ("issue", "yellow"),
-    }
+    cls.banner()
+    mark = cls.paint("▪", kind) if cls.ENABLED else cls.SYMBOLS[kind]
+    print(f"{mark} {message}")
 
-    sym, col = mapping[kind]
-    print(f"{cls.paint(cls.SYMBOLS[sym], col)} {message}")
+  @classmethod
+  def tree(cls, lines, indent=""):
+    for i, line in enumerate(lines):
+      cls.leaf(line, last=i == len(lines) - 1, indent=indent)
+
+  @classmethod
+  def leaf(cls, text, last=False, indent=""):
+    print(f"{indent}{cls.dim('└─' if last else '├─')} {text}")
 
   @staticmethod
   def line():
     print()
 
-# ------------------- URL Normaliser -------------------
+
+# ------------------- URI normaliser -------------------
 
 def normalise_domain(domain):
   return (
@@ -73,7 +106,7 @@ def get_host(url):
   except Exception:
     return ""
 
-# ------------------- UKWA Seed Lists Loader -------------------
+# ------------------- UKWA seed lists loader -------------------
 
 def load_source(source):
   if source.startswith(("http://", "https://")):
@@ -97,7 +130,7 @@ def load_source(source):
   ) as file:
     return file.read()
 
-# ------------------- Extraction Engine -------------------
+# ------------------- Extraction engine -------------------
 
 def extract_urls(data):
   urls = set()
@@ -130,7 +163,7 @@ def extract_urls(data):
 
   return sorted(urls)
 
-# ------------------- Target Filter -------------------
+# ------------------- Target filter -------------------
 
 def filter_urls(urls, domain):
   results = set()
@@ -146,7 +179,7 @@ def filter_urls(urls, domain):
 
   return sorted(results)
 
-# ------------------- CSV Storage -------------------
+# ------------------- CSV storage -------------------
 
 def write_results(domain, urls):
   output_dir = Path("output") / domain / "ukwa"
@@ -200,12 +233,12 @@ def write_results(domain, urls):
 
 def main():
   parser = argparse.ArgumentParser(
-    description="Extract hosts and URLs from UKWA seed lists"
+    description="Extract hosts and URIs from UKWA seed lists"
   )
 
   parser.add_argument(
     "source",
-    help="UKWA seed list CSV/JSON file or URL",
+    help="UKWA seed list CSV/JSON file or URI",
   )
 
   parser.add_argument(
@@ -217,18 +250,17 @@ def main():
   domain = normalise_domain(args.domain)
 
   UI.line()
-  print("UKWA EXTRACTOR :: LOST AND FOUND")
-  print("────────────────────────────────────────────────────────────")
+  UI.NAME = "UKWA EXTRACTOR"
   UI.log("info", "Query")
-  print(f"    ├─ Target: {domain}")
-  print(f"    ├─ Source: {args.source}")
-  print("    └─ Initialisng...")
+  UI.leaf(f"Target: {domain}")
+  UI.leaf(f"Source: {args.source}")
+  UI.leaf("Initialisng...", last=True)
 
   try:
     data = load_source(args.source)
 
   except Exception as error:
-    UI.log("error")
+    UI.log("error", str(error))
     return
 
   UI.log("ok", "UKWA seed list loaded")
@@ -236,7 +268,7 @@ def main():
 
   urls = extract_urls(data)
 
-  UI.log("ok", f"Extracted {len(urls):,} URLs")
+  UI.log("ok", f"Extracted {len(urls):,} URIs")
   UI.log("info", "Filtering results...")
 
   urls = filter_urls(urls, domain)
@@ -245,15 +277,15 @@ def main():
   UI.line()
   UI.log("ok", "Extraction complete")
   UI.log("info", "Results")
-  print(f"    ├─ URLs:  {url_count:,}")
-  print(f"    └─ Hosts: {host_count:,}")
+  UI.leaf(f"URIs:  {url_count:,}")
+  UI.leaf(f"Hosts: {host_count:,}", last=True)
   UI.line()
   UI.log("info", "Output")
-  print(f"    ├─ {urls_file}")
-  print(f"    └─ {hosts_file}")
+  UI.leaf(f"{urls_file}")
+  UI.leaf(f"{hosts_file}", last=True)
   UI.line()
 
-# ------------------- Entry Point -------------------
+# ------------------- Entry point -------------------
 
 if __name__ == "__main__":
   main()
