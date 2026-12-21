@@ -6,10 +6,12 @@ The University of Edinburgh, Heritage Collections
 
 import argparse
 import csv
+import os
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-csv.field_size_limit(2**31 - 1) # Increase CSV field size limit
+csv.field_size_limit(2**31 - 1)
 
 # ------------------- Terminal UI -------------------
 
@@ -18,38 +20,69 @@ class UI:
     "info":  "[▪]",
     "ok":    "[✓]",
     "error": "[✕]",
-    "issue": "[-]"
+    "issue": "[-]",
   }
 
   COLORS = {
-    "cyan":   "\033[36m",
-    "green":  "\033[32m",
-    "red":    "\033[31m",
-    "yellow": "\033[33m",
-    "reset":  "\033[0m",
+    "info":  None,
+    "ok":    (140, 224, 0),
+    "error": (219, 47, 47),
+    "issue": (255, 169, 0),
   }
 
+  ANSI = {
+    "info":  "39",
+    "ok":    "32",
+    "error": "31",
+    "issue": "33",
+  }
+
+  ENABLED = not os.environ.get("NO_COLOR") and (sys.stdout.isatty() or bool(os.environ.get("FORCE_COLOR")))
+  TRUECOLOR = os.environ.get("COLORTERM") in ("truecolor", "24bit")
+  NAME = os.path.splitext(os.path.basename(sys.argv[0]))[0].replace("_", " ").upper().replace("CRT SH", "CRT.SH")
+  RULE = "─" * 32
+  _banner = False
+
   @classmethod
-  def paint(cls, text, colour):
-    return f"{cls.COLORS[colour]}{text}{cls.COLORS['reset']}"
+  def paint(cls, text, kind):
+    if not cls.ENABLED:
+      return text
+    code = "38;2;{};{};{}".format(*cls.COLORS[kind]) if cls.TRUECOLOR and cls.COLORS[kind] else cls.ANSI[kind]
+    return f"\033[{code}m{text}\033[0m"
+
+  @classmethod
+  def dim(cls, text):
+    return f"\033[2m{text}\033[0m" if cls.ENABLED else text
+
+  @classmethod
+  def banner(cls):
+    if cls._banner:
+      return
+    cls._banner = True
+    print(cls.NAME)
+    print(cls.dim(cls.RULE))
 
   @classmethod
   def log(cls, kind, message):
-    mapping = {
-      "info":  ("info", "cyan"),
-      "ok":    ("ok", "green"),
-      "error": ("error", "red"),
-      "issue": ("issue", "yellow"),
-    }
+    cls.banner()
+    mark = cls.paint("▪", kind) if cls.ENABLED else cls.SYMBOLS[kind]
+    print(f"{mark} {message}")
 
-    sym, col = mapping[kind]
-    print(f"{cls.paint(cls.SYMBOLS[sym], col)} {message}")
+  @classmethod
+  def tree(cls, lines, indent=""):
+    for i, line in enumerate(lines):
+      cls.leaf(line, last=i == len(lines) - 1, indent=indent)
+
+  @classmethod
+  def leaf(cls, text, last=False, indent=""):
+    print(f"{indent}{cls.dim('└─' if last else '├─')} {text}")
 
   @staticmethod
   def line():
     print()
 
-# ------------------- Domain Normaliser -------------------
+
+# ------------------- Domain normaliser -------------------
 
 def normalise_domain(domain):
   return (
@@ -75,7 +108,7 @@ def extract_domain(value):
     1
   )[0]
 
-# ------------------- Domain Loader -------------------
+# ------------------- Domain loader -------------------
 
 def load_domains(path):
   domains = set()
@@ -145,7 +178,7 @@ def load_domains(path):
 
   return domains
 
-# ------------------- Output Helpers -------------------
+# ------------------- Output helpers -------------------
 
 def get_source_name(path):
   if path.parent.name:
@@ -172,7 +205,7 @@ def save_results(path, domains):
 
 def main():
   parser = argparse.ArgumentParser(
-    description="Compare two registries to identify new hosts and URLs"
+    description="Compare two registries to identify new hosts and URIs"
   )
 
   parser.add_argument(
@@ -225,14 +258,12 @@ def main():
   )
 
   UI.line()
-  print("REGISTRY COMPARATOR :: LOST AND FOUND")
-  print("────────────────────────────────────────────────────────────")
+  UI.NAME = "REGISTRY COMPARATOR"
   UI.log("info", "Query")
-  print(f"    ├─ Target: {domain}")
-  print(f"    ├─ Registries:")
-  print(f"    │  ├─ Input:      {input_name}")
-  print(f"    │  └─ Comparison: {comparison_name}")
-  print("    └─ Initialising...")
+  UI.leaf(f"Target: {domain}")
+  UI.leaf(f"Input:      {input_name}")
+  UI.leaf(f"Comparison: {comparison_name}")
+  UI.leaf("Initialising...", last=True)
   UI.line()
 
   try:
@@ -259,17 +290,17 @@ def main():
 
   UI.log("ok", "Analysis complete")
   UI.log("info", "Results")
-  print(f"    ├─ Common: {len(common_domains):,}")
-  print(f"    └─ New:    {len(new_domains):,}")
+  UI.leaf(f"Common: {len(common_domains):,}")
+  UI.leaf(f"New:    {len(new_domains):,}", last=True)
   UI.line()
 
   save_results(output_file, new_domains)
 
   UI.log("info", "Output")
-  print(f"    └─ {output_file}")
+  UI.leaf(f"{output_file}", last=True)
   UI.line()
 
-# ------------------- Entry Point -------------------
+# ------------------- Entry point -------------------
 
 if __name__ == "__main__":
   main()
