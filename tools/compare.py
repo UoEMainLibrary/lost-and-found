@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-Registry Comparator :: Lost and Found
-The University of Edinburgh, Heritage Collections
+Registry Comparator — Overbrowsing
+https://overbrowsing.com
 """
 
 import argparse
@@ -260,7 +260,7 @@ def main():
   UI.line()
   UI.NAME = "REGISTRY COMPARATOR"
   UI.log("info", "Query")
-  UI.leaf(f"Target: {domain}")
+  UI.leaf(f"Target:     {domain}")
   UI.leaf(f"Input:      {input_name}")
   UI.leaf(f"Comparison: {comparison_name}")
   UI.leaf("Initialising...", last=True)
