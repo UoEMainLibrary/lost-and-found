@@ -1,10 +1,12 @@
 // ==UserScript==
-// @name         archive.today Extractor :: Lost and Found
-// @namespace    https://github.com/UoEMainLibrary
+// @name         archive.today Extractor — Overbrowsing
+// @namespace    https://overbrowsing.com
 // @description  Extract hosts and URIs from search results of archive.today
-// @author       The University of Edinburgh, Heritage Collections
+// @author       Overbrowsing
+// @homepageURL  https://overbrowsing.com
+// @icon         https://overbrowsing.com/assets/media/icons/favicon.svg
 // @match        *://archive.ph/*
-// @license      Apache 2.0
+// @license      Apache-2.0
 // @downloadURL  https://raw.githubusercontent.com/UoEMainLibrary/lost-and-found/main/tools/archive_today.user.js
 // @updateURL    https://raw.githubusercontent.com/UoEMainLibrary/lost-and-found/main/tools/archive_today.user.js
 // ==/UserScript==
