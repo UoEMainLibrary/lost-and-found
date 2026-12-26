@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-Common Crawl Extractor :: Lost and Found
-The University of Edinburgh, Heritage Collections
+Common Crawl Extractor — Overbrowsing
+https://overbrowsing.com
 """
 
 import argparse
@@ -17,7 +17,7 @@ import sys
 # ------------------- User Agent -------------------
 
 HEADERS = {
-  "User-Agent": "Lost and Found :: The University of Edinburgh, Heritage Collections"
+  "User-Agent": "Mozilla/5.0 (compatible; Overbrowsing; Lost and Found; +https://overbrowsing.com)"
 }
 
 # ------------------- Terminal UI -------------------

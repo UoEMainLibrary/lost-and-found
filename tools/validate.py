@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-Activity Validator :: Lost and Found
-The University of Edinburgh, Heritage Collections
+Activity Validator — Overbrowsing
+https://overbrowsing.com
 """
 
 import argparse
@@ -16,7 +16,7 @@ import sys
 # ------------------- User Agent -------------------
 
 HEADERS = {
-  "User-Agent": "Lost and Found :: The University of Edinburgh, Heritage Collections"
+  "User-Agent": "Mozilla/5.0 (compatible; Overbrowsing; Lost and Found; +https://overbrowsing.com)"
 }
 
 # ------------------- Terminal UI -------------------
