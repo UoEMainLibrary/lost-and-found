@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-UKWA Extractor :: Lost and Found
-The University of Edinburgh, Heritage Collections
+UKWA Extractor — Overbrowsing
+https://overbrowsing.com
 """
 
 import argparse
@@ -17,7 +17,7 @@ import sys
 # ------------------- User Agent -------------------
 
 HEADERS = {
-  "User-Agent": "Lost and Found :: The University of Edinburgh, Heritage Collections"
+  "User-Agent": "Mozilla/5.0 (compatible; Overbrowsing; Lost and Found; +https://overbrowsing.com)"
 }
 
 # ------------------- Terminal UI -------------------
@@ -254,7 +254,8 @@ def main():
   UI.log("info", "Query")
   UI.leaf(f"Target: {domain}")
   UI.leaf(f"Source: {args.source}")
-  UI.leaf("Initialisng...", last=True)
+  UI.leaf("Initialising...", last=True)
+  UI.line()
 
   try:
     data = load_source(args.source)
