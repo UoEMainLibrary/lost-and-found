@@ -1,10 +1,12 @@
 // ==UserScript==
-// @name         googleDork Extractor :: Lost and Found
-// @namespace    https://github.com/UoEMainLibrary
+// @name         googleDork Extractor — Overbrowsing
+// @namespace    https://overbrowsing.com
 // @description  Extract hosts from Google Search results using googleDorks ("dorking")
-// @author       The University of Edinburgh, Heritage Collections
+// @author       Overbrowsing
+// @homepageURL  https://overbrowsing.com
+// @icon         https://overbrowsing.com/assets/media/icons/favicon.svg
 // @match        *://www.google.com/search*
-// @license      Apache 2.0
+// @license      Apache-2.0
 // @downloadURL  https://raw.githubusercontent.com/UoEMainLibrary/lost-and-found/main/tools/googledork.user.js
 // @updateURL    https://raw.githubusercontent.com/UoEMainLibrary/lost-and-found/main/tools/googledork.user.js
 // ==/UserScript==
